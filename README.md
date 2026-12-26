@@ -1,13 +1,13 @@
 <div align="center">
 
-# ⚡ EPulse — Cloud Latency & Synthetic Telemetry Dashboard
+# ⚡ EPulse — Cloud Latency & Synthetic Telemetry Platform
 
-**A real-time cloud observability and multi-region latency monitoring platform built with React, Vite, Tailwind CSS, and Supabase.**
+**A multi-user, real-time cloud observability and endpoint latency monitoring SaaS built with React, Vite, Tailwind CSS, and Supabase.**
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-00C896?style=for-the-badge&logo=github)](https://tanishka14codes.github.io/EPulse/)
 [![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-Styled-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%2B_Realtime-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-Auth_%2B_PostgreSQL_%2B_RLS-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 
 [View Live Dashboard](https://tanishka14codes.github.io/EPulse/) · [Report a Bug](https://github.com/tanishka14codes/EPulse/issues) · [Request Feature](https://github.com/tanishka14codes/EPulse/issues)
 
@@ -17,17 +17,33 @@
 
 ## 📖 Overview
 
-**EPulse** is a lightweight, browser-based cloud observability platform designed to measure, visualize, and log endpoint performance across distributed global edge regions. Inspired by enterprise tools like Datadog, Pingdom, and Cloudflare Radar, EPulse lets developers run on-demand synthetic health checks against public endpoints, inspect step-by-step latency waterfalls, and stream telemetry updates live into a cloud PostgreSQL database via WebSockets—without refreshing the page.
+**EPulse** is a clean, uncluttered cloud observability web application designed to help developers and students measure, visualize, and track website performance across distributed global edge regions.
+
+Each user gets their own private workspace powered by **Supabase Auth** and PostgreSQL **Row-Level Security (RLS)**—so you can sign in, dispatch synthetic probes against public endpoints, inspect step-by-step latency waterfalls, and review your personal probe history anytime without seeing anyone else's data.
 
 ---
 
-## ✨ Key Features
+## ✨ Key Features & App Flow
 
-- **On-Demand Synthetic Probe Runner:** Test public HTTP/HTTPS endpoints (such as `https://api.github.com` or `https://www.google.com`) and generate full waterfall timing breakdowns covering **DNS Lookup**, **TCP Handshake**, **TLS Negotiation**, **Time-to-First-Byte (TTFB)**, and **Download** latency.
-- **8-Region Global Edge Matrix:** Compare simulated round-trip time (RTT) and regional availability across 8 global Points of Presence (PoPs).
-- **Real-Time Telemetry Streaming:** Powered by **Supabase Realtime (`postgres_changes`)** WebSockets—every dispatched probe is persisted to PostgreSQL and pushed instantaneously to the live latency curve, regional matrix, and terminal log feed.
-- **Interactive Terminal Log Stream:** Displays live structured network events and HTTP status codes (`200 OK`, latency metrics, and region codes) in a clean console-style stream.
-- **Zero-Cost, Serverless Architecture:** Hosted entirely on GitHub Pages with a Supabase PostgreSQL backend and Row-Level Security (RLS) policies for safe public telemetry reads/writes.
+EPulse is organized into **4 focused views** for a calm, distraction-free experience:
+
+1. **🔐 Auth Gate (`Login / Sign Up`):** Secure email & password authentication powered by Supabase Auth. Unauthenticated visitors only see a clean, centered sign-in card.
+2. **🏠 Home (Overview Dashboard):** A calm landing view displaying 4 personal KPI cards (*Total Probes Run*, *Average Latency*, *Fastest Region*, *Last Probed URL*), a **Run New Probe** shortcut, and a **Live Latency Chart**.
+3. **🎯 Probe (Dedicated Runner):** A spacious full-page synthetic probe runner where you enter a public URL (or choose a preset), dispatch a check across 8 global regions, and inspect the complete latency waterfall breakdown.
+4. **🕒 History (Personal Probe Logs):** A searchable log showing **only your own** past probe runs—including URL, timestamp, average RTT, fastest region, and status code. Clicking any row opens a detail panel with the full 8-region breakdown.
+
+---
+
+## 📚 Telemetry Glossary (For Beginners)
+
+New to cloud networking and observability? Here is what EPulse measures during every check:
+
+* **Synthetic Probing:** Automatically sending a simulated, read-only request to a website or API from multiple global regions to check if it is online and how fast it responds—before real users notice a slowdown.
+* **DNS (Domain Name System Lookup):** The time it takes to translate a human-readable domain name (like `api.github.com`) into its machine-readable IP address—like looking up a contact in a phone book.
+* **TCP (Transmission Control Protocol Handshake):** The time needed to establish a reliable connection between the probe client and the destination server (the standard "3-way handshake": `SYN`, `SYN-ACK`, `ACK`).
+* **TLS (Transport Layer Security Negotiation):** The time spent setting up an encrypted HTTPS connection so data travels securely between client and server (exchanging certificates and agreeing on encryption keys).
+* **TTFB (Time to First Byte):** How long the client waits after sending the request until the **very first byte** of the server's response arrives. This reflects server processing speed and backend responsiveness.
+* **Total RTT (Round-Trip Time):** The complete end-to-end time (in milliseconds, `ms`) from sending the request to receiving the response—combining DNS, TCP, TLS, TTFB, and download time. Lower RTT means a faster website.
 
 ---
 
@@ -35,26 +51,18 @@
 
 ```mermaid
 flowchart LR
-    A[User / Browser] -->|Opens Dashboard| B[GitHub Pages\nReact + Vite + Tailwind]
-    B -->|1. Dispatch Synthetic Probe| C[ProbeModal.jsx\nMulti-Region Runner]
-    C -->|2. Batch Insert Telemetry| D[(Supabase PostgreSQL\nprobe_logs & monitored_endpoints)]
-    D -->|3. RLS Policy Validation| E[Public Read/Insert\nSecurity Policies]
-    D -->|4. WebSocket postgres_changes| F[Supabase Realtime Channel]
-    F -->|5. Live Stream Update| G[App.jsx State]
-    G --> H[Live Latency Chart]
-    G --> I[8-Region Edge Matrix]
-    G --> J[Terminal Log Stream]
+    A[User / Browser] -->|Opens App| B[GitHub Pages\nReact + Vite + Tailwind]
+    B -->|1. Sign In / Sign Up| C[Supabase Auth\nSession & JWT]
+    C -->|2. Authenticated Requests| D[(Supabase PostgreSQL\nprobe_logs with user_id)]
+    D -->|3. Row-Level Security| E[Private RLS Policies\nauth.uid = user_id]
+    B -->|4. Dispatch Probe| F[ProbePage.jsx\n8-Region Runner]
+    F -->|5. Save Batch Results| D
+    D -->|6. Load Personal Logs| G[Home KPIs & History Table]
 ```
-
-### Data Flow
-1. **Trigger:** A user selects a preset or enters a public URL in the **Probe URL** modal and clicks **Dispatch Synthetic Probe**.
-2. **Execution & Persistence:** `ProbeModal.jsx` generates the multi-region timing breakdown (`endpoint_url`, `region`, `status_code`, `latency_ms`, `dns_time_ms`, `tls_time_ms`, `ttfb_ms`) and batch-inserts the rows into the Supabase `probe_logs` table.
-3. **Realtime Broadcast:** Supabase emits a `postgres_changes` event over an active WebSocket channel.
-4. **UI Sync:** `App.jsx` listens for incoming inserts and dynamically updates the **Live Latency Chart**, **Edge Matrix** regional badges, and **Terminal Log Stream** with zero page reloads.
 
 ---
 
-## 🌍 Monitored Edge Regions (PoPs)
+## 🌍 Simulated Edge Regions (PoPs)
 
 | Region Code | Location | Zone |
 | :--- | :--- | :--- |
@@ -74,30 +82,10 @@ flowchart LR
 | Layer | Technology |
 | :--- | :--- |
 | **Frontend** | React, Vite, Tailwind CSS |
+| **Authentication** | Supabase Auth (Email & Password) |
 | **Database** | Supabase (PostgreSQL) |
-| **Realtime Layer** | Supabase Realtime (WebSockets / `postgres_changes`) |
-| **Security** | PostgreSQL Row-Level Security (RLS) policies + `.env` protection |
+| **Security & Privacy** | PostgreSQL Row-Level Security (RLS) scoped per `user_id` + `.env` protection |
 | **Deployment** | GitHub Pages (`gh-pages`) |
-
----
-
-## 📂 Project Structure
-
-```text
-edgepulse_cloud_monitor/
-├── src/
-│   ├── components/
-│   │   ├── ProbeModal.jsx       # On-demand synthetic probe runner & Supabase batch inserts
-│   │   ├── EndpointsTable.jsx   # Monitored endpoints overview & metrics table
-│   │   └── ...                  # Charts, Edge Matrix & Terminal Log components
-│   ├── lib/
-│   │   └── supabaseClient.js    # Configured @supabase/supabase-js client
-│   └── App.jsx                  # Main layout & Supabase Realtime WebSocket subscription
-├── .env                         # Local environment variables (gitignored)
-├── .gitignore                   # Protects .env and build artifacts
-├── vite.config.js               # Configured with base: '/EPulse/' for GitHub Pages
-└── package.json                 # Includes predeploy & deploy scripts
-```
 
 ---
 
@@ -129,45 +117,44 @@ edgepulse_cloud_monitor/
 
 ---
 
-## 🗄️ Supabase Setup
+## 🗄️ Supabase Setup (Per-User Private History)
 
-Make sure your Supabase project has `probe_logs` added to the `supabase_realtime` publication and apply Row-Level Security policies for public telemetry access:
+Enable **Email** under **Authentication → Sign In / Providers**, then run this SQL in the Supabase **SQL Editor**:
 
 ```sql
-create policy "Allow public read on probe_logs"
-on public.probe_logs for select using (true);
+alter table public.probe_logs
+add column if not exists user_id uuid references auth.users(id) on delete cascade default auth.uid();
 
-create policy "Allow public insert on probe_logs"
-on public.probe_logs for insert with check (true);
+alter table public.probe_logs enable row level security;
 
-create policy "Allow public read on monitored_endpoints"
-on public.monitored_endpoints for select using (true);
+create policy "Users can read their own probe_logs"
+on public.probe_logs for select
+using (auth.uid() = user_id);
 
-create policy "Allow public insert on monitored_endpoints"
-on public.monitored_endpoints for insert with check (true);
+create policy "Users can insert their own probe_logs"
+on public.probe_logs for insert
+with check (auth.uid() = user_id);
 ```
 
 ---
 
 ## 📦 Deployment (GitHub Pages)
 
-To rebuild and publish updates to GitHub Pages:
+To rebuild and publish updates live to GitHub Pages:
 
 ```bash
 npm run deploy
 ```
 
-This runs `predeploy` (`npm run build`) and pushes the production `dist/` bundle to the `gh-pages` branch.
-
 ---
 
 ## 🛡️ Safety & Scope
 
-EPulse performs standard read-only synthetic health checks and latency visualizations against publicly accessible endpoints. It does not perform port scanning, credential testing, load/stress attacks, or access any private data.
+EPulse performs standard read-only synthetic health checks and latency visualizations against publicly accessible endpoints. It does not perform port scanning, credential testing, stress/load attacks, or expose any user's data to other accounts.
 
 ---
 
-## 👩💻 Author
+## 👩‍💻 Author
 
 **Tanishka Shinde**  
 B.Tech Computer Science Engineering (Cloud Computing) · MIT ADT University, Pune  
